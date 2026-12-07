@@ -1,0 +1,158 @@
+{
+  "title": "vivo TWS",
+  "anc_level": {
+    "adaptive": "Adaptive",
+    "mild": "Mild",
+    "standard": "Standard",
+    "deep": "Deep",
+    "plane": "Plane",
+    "metro": "Metro",
+    "bus": "Bus"
+  },
+  "battery": {
+    "title": "Battery",
+    "case": "Case"
+  },
+  "common": {
+    "on": "On"
+  },
+  "controls": {
+    "title": "Sound & controls",
+    "wear_detection": "Wear detection",
+    "wear_detection_hint": "Pause playback when an earbud is taken out",
+    "cycle": "Long press cycles",
+    "cycle_hint": "Modes a long press on the stem switches between",
+    "double_tap": "Double tap",
+    "double_tap_hint": "Change it in the vivo app"
+  },
+  "cycle": {
+    "all": "All three",
+    "anc_transparency": "ANC ↔ Transparency",
+    "anc_off": "ANC ↔ Normal",
+    "transparency_off": "Transparency ↔ Normal"
+  },
+  "devices": {
+    "title": "Paired devices",
+    "count": "{active} of {total} connected",
+    "active": "Active",
+    "connected": "Connected",
+    "disconnected": "Not connected",
+    "unknown": "Unknown"
+  },
+  "eq": {
+    "standard": "Standard",
+    "vocal": "Clear vocals",
+    "bass": "Super bass",
+    "treble": "Bright treble",
+    "audiobook": "Audiobook"
+  },
+  "error": {
+    "title": "Error",
+    "no_python": "Could not start python3",
+    "timeout": "The earbuds did not answer in time",
+    "unknown": "Unknown error"
+  },
+  "find": {
+    "title": "Find earbuds",
+    "hint": "Plays a loud tone on both earbuds",
+    "worn_warning": "Take the earbuds out first: the tone is very loud",
+    "ring": "Ring",
+    "stop": "Stop"
+  },
+  "game": {
+    "title": "Game mode",
+    "hint": "Lower audio latency"
+  },
+  "mode": {
+    "anc": "ANC",
+    "transparency": "Transparency",
+    "off": "Normal",
+    "unknown": "Unknown"
+  },
+  "noise": {
+    "title": "Noise control",
+    "anc_level": "ANC strength",
+    "anc_level_hint": "Choosing one switches to ANC",
+    "transparency": "Transparency type",
+    "transparency_hint": "Choosing one switches to transparency"
+  },
+  "notify": {
+    "low_battery": "{side} earbud battery is low: {level}%",
+    "mode": "Noise control: {mode}"
+  },
+  "panel": {
+    "settings": "Plugin settings",
+    "refresh": "Refresh",
+    "connect_hint": "Take the earbuds out of the case or connect them in Bluetooth settings.",
+    "pair_hint": "Pair your vivo earbuds in Bluetooth settings first."
+  },
+  "settings": {
+    "poll_interval": {
+      "label": "Refresh interval (seconds)",
+      "description": "How often battery and status are read from the earbuds."
+    },
+    "toggle_modes": {
+      "label": "Right click / toggle cycles",
+      "description": "Noise modes that a right click on the widget (and the toggle IPC event) steps through.",
+      "all": "ANC → Transparency → Normal",
+      "anc_transparency": "ANC ↔ Transparency",
+      "anc_off": "ANC ↔ Normal",
+      "transparency_off": "Transparency ↔ Normal"
+    },
+    "notify_mode": {
+      "label": "Notify on mode change",
+      "description": "Show a notification when the noise mode is changed from the shell."
+    },
+    "low_battery": {
+      "label": "Low battery warning (%)",
+      "description": "Notify when an earbud drops to this level. 0 turns the warning off."
+    },
+    "mac": {
+      "label": "Earbuds MAC address",
+      "description": "Leave empty to use the first connected Bluetooth device with \"vivo\" in its name."
+    },
+    "show_battery": {
+      "label": "Show battery",
+      "description": "Show the lowest earbud battery next to the icon."
+    },
+    "hide_when_disconnected": {
+      "label": "Hide when disconnected",
+      "description": "Hide the widget while the earbuds are not connected."
+    }
+  },
+  "side": {
+    "left": "Left",
+    "right": "Right"
+  },
+  "sound": {
+    "title": "Sound",
+    "eq": "Equalizer"
+  },
+  "status": {
+    "loading": "Reading earbuds…",
+    "connected": "Connected",
+    "disconnected": "Not connected",
+    "not_paired": "No vivo earbuds paired"
+  },
+  "tap": {
+    "assistant": "Voice assistant",
+    "play_pause": "Play / pause",
+    "previous": "Previous",
+    "next": "Next",
+    "translate": "Translate",
+    "none": "None"
+  },
+  "tooltip": {
+    "right_click": "Right click",
+    "toggle": "Switch noise mode"
+  },
+  "transparency": {
+    "standard": "Standard",
+    "voice": "Voice focus"
+  },
+  "wear": {
+    "worn": "In ear",
+    "case": "In case",
+    "out": "Out"
+  }
+}
