@@ -48,9 +48,9 @@
   },
   "error": {
     "title": "Error",
-    "no_python": "Could not start python3",
     "timeout": "The earbuds did not answer in time",
-    "unknown": "Unknown error"
+    "unknown": "Unknown error",
+    "no_service": "The vivo-tws service is not running. Start it with: systemctl --user enable --now vivo-tws"
   },
   "find": {
     "title": "Find earbuds",
@@ -76,10 +76,6 @@
     "transparency": "Transparency type",
     "transparency_hint": "Choosing one switches to transparency"
   },
-  "notify": {
-    "low_battery": "{side} earbud battery is low: {level}%",
-    "mode": "Noise control: {mode}"
-  },
   "panel": {
     "settings": "Plugin settings",
     "refresh": "Refresh",
@@ -87,10 +83,6 @@
     "pair_hint": "Pair your vivo earbuds in Bluetooth settings first."
   },
   "settings": {
-    "poll_interval": {
-      "label": "Refresh interval (seconds)",
-      "description": "How often battery and status are read from the earbuds."
-    },
     "toggle_modes": {
       "label": "Right click / toggle cycles",
       "description": "Noise modes that a right click on the widget (and the toggle IPC event) steps through.",
@@ -98,18 +90,6 @@
       "anc_transparency": "ANC ↔ Transparency",
       "anc_off": "ANC ↔ Normal",
       "transparency_off": "Transparency ↔ Normal"
-    },
-    "notify_mode": {
-      "label": "Notify on mode change",
-      "description": "Show a notification when the noise mode is changed from the shell."
-    },
-    "low_battery": {
-      "label": "Low battery warning (%)",
-      "description": "Notify when an earbud drops to this level. 0 turns the warning off."
-    },
-    "mac": {
-      "label": "Earbuds MAC address",
-      "description": "Leave empty to use the first connected Bluetooth device with \"vivo\" in its name."
     },
     "show_battery": {
       "label": "Show battery",

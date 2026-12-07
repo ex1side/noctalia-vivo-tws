@@ -1,156 +1,87 @@
 --!nonstrict
 -- vivo TWS service — the [[service]] entry.
 --
--- Polls the earbuds through the bundled helper (vivo_tws.py) and publishes a
--- JSON snapshot under "vivo.snapshot". Changes requested by the widget and the
--- panel arrive as nonce-tagged commands under "vivo.cmd"; they are queued and
--- run one at a time, because the earbuds accept a single RFCOMM client.
+-- Follows the vivo-tws background service (https://github.com/ex1side/vivo-tws):
+-- `vivo-tws watch --follow` prints the earbuds' full state as one JSON line on
+-- every change (and `{"serviceDown":true}` while the service is unavailable),
+-- which is republished as "vivo.snapshot" for the bar widget and the panel.
+-- Changes requested by the widget and the panel arrive as nonce-tagged commands
+-- under "vivo.cmd" and are run through the vivo-tws CLI. Low-battery and
+-- mode-change notifications come from the service itself.
 
-local helper = nil
-local queue = {}
-local running = false
 local snapshot = { ok = true, connected = false, found = false, loading = true }
 local lastCmd = nil
-local lowWarned = {}
-local lastMode = nil
+local streaming = false
 
 local function tr(key, subst)
   return noctalia.tr(key, subst)
 end
 
-local function helperPath()
-  if helper == nil then
-    local dir = noctalia.pluginDir()
-    if dir then
-      helper = dir .. "/vivo_tws.py"
-    end
-  end
-  return helper
-end
-
 local function publish()
-  snapshot.pending = nil
-  for _, job in queue do
-    if job.label then
-      snapshot.pending = job.label
-    end
-  end
-  if running and running ~= true and running.label then
-    snapshot.pending = running.label
-  end
   snapshot.updatedAt = noctalia.nowMs()
   noctalia.state.set("vivo.snapshot", noctalia.json.encode(snapshot))
 end
 
-local function checkBattery(snap)
-  local threshold = tonumber(noctalia.getConfig("low_battery")) or 0
-  if threshold <= 0 or not snap.battery then
-    return
-  end
-  for _, side in { "left", "right" } do
-    local slot = snap.battery[side]
-    local level = slot and slot.level
-    if type(level) == "number" and not slot.charging then
-      if level <= threshold and not lowWarned[side] then
-        lowWarned[side] = true
-        noctalia.notify(tr("title"), tr("notify.low_battery", { side = tr(`side.{side}`), level = level }))
-      elseif level > threshold + 5 then
-        lowWarned[side] = nil
-      end
-    end
-  end
-end
-
-local function applyResult(result, job)
-  local data = nil
-  if result.stdout and result.stdout ~= "" then
-    data = noctalia.json.decode(result.stdout)
-  end
+local function onLine(line)
+  local data = noctalia.json.decode(line)
   if type(data) ~= "table" then
-    data = { ok = false, error = result.timedOut and tr("error.timeout") or noctalia.string.trim(result.stderr or "") }
+    return
   end
-
-  if data.ok then
-    snapshot = data
-    snapshot.error = nil
-    if data.connected then
-      checkBattery(data)
-      if job.label and noctalia.getConfig("notify_mode") and data.mode and data.mode ~= lastMode then
-        noctalia.notify(tr("title"), tr("notify.mode", { mode = tr(`mode.{data.mode}`) }))
-      end
-      lastMode = data.mode
-    else
-      lowWarned = {}
-    end
+  if data.serviceDown then
+    snapshot = { ok = true, connected = false, found = snapshot.found, error = tr("error.no_service") }
   else
-    -- keep the last good values on screen, flagged with the error
-    snapshot.error = data.error ~= "" and data.error or tr("error.unknown")
-    snapshot.loading = nil
-    if job.label then
-      noctalia.notifyError(tr("title"), snapshot.error)
-    end
+    data.ok = true
+    snapshot = data
   end
-end
-
-local function pump()
-  if running or #queue == 0 then
-    return
-  end
-  local path = helperPath()
-  if not path then
-    snapshot = { ok = false, error = "plugin directory not found" }
-    publish()
-    return
-  end
-  local job = table.remove(queue, 1)
-  running = job
   publish()
+end
 
-  local argv = { "python3", path, "json" }
-  for _, a in job.args do
-    table.insert(argv, a)
+local function startStream()
+  if streaming then
+    return
   end
-  local mac = noctalia.string.trim(noctalia.getConfig("mac") or "")
-  if mac ~= "" then
-    -- pass the MAC through the environment without involving a shell string
-    argv = { "env", `VIVO_MAC={mac}`, table.unpack(argv) }
+  streaming = noctalia.runStream("exec vivo-tws watch --follow", onLine)
+  if not streaming then
+    snapshot = { ok = true, connected = false, found = snapshot.found, error = tr("error.no_service") }
+    publish()
   end
+end
 
+-- Run a vivo-tws CLI command. The new state arrives through the stream; a
+-- failure is shown on the current state until the next change replaces it.
+local function run(argv)
   local launched = noctalia.runAsync(argv, function(result)
-    applyResult(result, job)
-    running = false
-    publish()
-    pump()
-  end, 25000)
-  if not launched then
-    running = false
-    snapshot.error = tr("error.no_python")
-    publish()
-  end
-end
-
-local function enqueue(args, label)
-  -- a status poll is redundant while anything else is queued (every command
-  -- returns the full status anyway)
-  if label == nil then
-    if running or #queue > 0 then
-      return
+    if result.exitCode ~= 0 then
+      local message = noctalia.string.trim(result.stderr or ""):gsub("^vivo%-tws: ", "")
+      if message == "" then
+        message = result.timedOut and tr("error.timeout") or tr("error.unknown")
+      end
+      snapshot.error = message
+      noctalia.notifyError(tr("title"), message)
+      publish()
     end
+  end, 15000)
+  if not launched then
+    snapshot.error = tr("error.no_service")
+    publish()
   end
-  table.insert(queue, { args = args, label = label })
-  pump()
 end
 
-local function refresh()
-  enqueue({ "status" }, nil)
-end
-
-local function setValue(key, value, label)
-  enqueue({ "set", key, tostring(value) }, label or key)
+local function setValue(key, value)
+  run({ "vivo-tws", "set", key, tostring(value) })
 end
 
 local function toggle()
-  enqueue({ "toggle", noctalia.getConfig("toggle_modes") or "anc,transparency,off" }, "mode")
+  local argv = { "vivo-tws", "toggle" }
+  for mode in string.gmatch(noctalia.getConfig("toggle_modes") or "anc,transparency,off", "[^,]+") do
+    table.insert(argv, noctalia.string.trim(mode))
+  end
+  run(argv)
+end
+
+-- The service keeps the state live; a refresh just re-reads it.
+local function refresh()
+  run({ "vivo-tws", "status", "--json" })
 end
 
 local function runCommand(cmd)
@@ -178,17 +109,9 @@ end)
 -- ── Lifecycle ────────────────────────────────────────────────────────────────
 
 function update()
-  local seconds = math.clamp(tonumber(noctalia.getConfig("poll_interval")) or 30, 5, 600)
-  noctalia.setUpdateInterval(seconds * 1000)
-  refresh()
-end
-
-function onConfigChanged()
-  refresh()
-end
-
-function onResume()
-  refresh()
+  -- the stream restarts itself; this only covers a failed launch
+  noctalia.setUpdateInterval(5000)
+  startStream()
 end
 
 -- noctalia msg plugin ex1side/vivo-tws:service all <event> [payload]
@@ -200,7 +123,7 @@ function onIpc(event, payload)
   elseif event == "toggle" then
     toggle()
   elseif event == "anc" or event == "transparency" or event == "off" then
-    setValue("mode", event, "mode")
+    setValue("mode", event)
   elseif event == "set" then
     local key, value = noctalia.string.trim(payload or ""):match("^(%S+)%s+(%S+)$")
     if key then
@@ -214,3 +137,4 @@ function onIpc(event, payload)
 end
 
 publish()
+startStream()

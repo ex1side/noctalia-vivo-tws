@@ -3,9 +3,28 @@
 Noise control, battery and earbud settings for vivo / iQOO TWS earbuds in
 Noctalia. Verified on **vivo TWS 4** (DPD2327A, QCC3081, firmware 2.60.1).
 
-The bundled `vivo_tws.py` talks to the earbuds over Bluetooth RFCOMM using
-vivo's GAIA-based protocol (no phone app, no extra packages). The service polls
-it and publishes a snapshot; the bar widget and the panel render it.
+## Requirements
+
+Version 2.x needs the [vivo-tws](https://github.com/ex1side/vivo-tws) background
+service, which holds the earbuds' Bluetooth connection. The bar and panel update
+the moment something changes (a stem press, an earbud taken out, a battery
+change) and clicks apply in a few tens of milliseconds.
+
+```sh
+git clone https://github.com/ex1side/vivo-tws && cd vivo-tws
+make install
+systemctl --user enable --now vivo-tws
+```
+
+The service also has a tray icon; set `tray = false` in
+`~/.config/vivo-tws/config.toml` if the bar widget is enough. Low-battery and
+mode-change notifications, the earbuds' MAC address and the like are configured
+there as well.
+
+**Standalone edition:** [1.0.0](https://github.com/ex1side/noctalia-vivo-tws/releases/tag/v1.0.0)
+works without the service (it bundles a Python helper and polls every 30 s).
+Don't run 1.x and the service together: the earbuds accept one control
+connection at a time.
 
 ## Bar widget
 
@@ -33,15 +52,12 @@ noctalia msg panel-toggle ex1side/vivo-tws:panel
 
 ## CLI
 
-`vivo-anc` (symlink to `vivo_tws.py`): `status`, `anc`, `transparency`, `off`,
-`toggle [modes]`, and `json status|set <key> <value>|toggle`.
+The service ships `vivo-tws` (also `vivo-anc`): `status`, `anc`,
+`transparency`, `off`, `toggle [modes]`, `set <key> <value>`, `watch`. See the
+[vivo-tws README](https://github.com/ex1side/vivo-tws#cli).
 
 ## Notes
 
-- The earbuds accept one RFCOMM client at a time; the helper serialises access
-  with a lock in `$XDG_RUNTIME_DIR`.
-- The RFCOMM channel (11 on TWS 4) and firmware version are cached in
-  `~/.cache/vivo-tws.json`.
 - ANC level is only applied in ANC mode, transparency type only in
   transparency mode; mode switches keep both.
 - Double-tap actions can't be changed over this protocol on TWS 4.
