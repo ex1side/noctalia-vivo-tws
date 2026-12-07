@@ -27,7 +27,11 @@ local function onLine(line)
   if type(data) ~= "table" then
     return
   end
-  if data.serviceDown then
+  if data.notInstalled then
+    -- retried from update() so installing the service later is picked up
+    streaming = false
+    snapshot = { ok = true, connected = false, found = false, error = tr("error.not_installed") }
+  elseif data.serviceDown then
     snapshot = { ok = true, connected = false, found = snapshot.found, error = tr("error.no_service") }
   else
     data.ok = true
@@ -40,7 +44,10 @@ local function startStream()
   if streaming then
     return
   end
-  streaming = noctalia.runStream("exec vivo-tws watch --follow", onLine)
+  streaming = noctalia.runStream(
+    "command -v vivo-tws >/dev/null && exec vivo-tws watch --follow; echo '{\"notInstalled\":true}'",
+    onLine
+  )
   if not streaming then
     snapshot = { ok = true, connected = false, found = snapshot.found, error = tr("error.no_service") }
     publish()

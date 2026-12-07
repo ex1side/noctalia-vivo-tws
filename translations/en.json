@@ -50,7 +50,8 @@
     "title": "Error",
     "timeout": "The earbuds did not answer in time",
     "unknown": "Unknown error",
-    "no_service": "The vivo-tws service is not running. Start it with: systemctl --user enable --now vivo-tws"
+    "no_service": "The vivo-tws service is not running. Start it with: systemctl --user enable --now vivo-tws",
+    "not_installed": "The vivo-tws service is not installed: see github.com/ex1side/vivo-tws, or use plugin 1.0.0, which works without it."
   },
   "find": {
     "title": "Find earbuds",
